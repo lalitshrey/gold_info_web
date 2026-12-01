@@ -34,6 +34,8 @@
     .levels { display: grid; gap: 7px; margin-top: 13px; padding-top: 11px; border-top: 1px solid #e2e8f0; font-size: .72rem; }
     .level { display: flex; justify-content: space-between; gap: 8px; }
     .level strong { text-align: right; font-variant-numeric: tabular-nums; }
+    .level-target strong { color: #15803d; }
+    .level-stop strong { color: #b91c1c; }
     .level-detail { margin: 0; color: #64748b; font-size: .66rem; line-height: 1.4; }
     .history-section { margin-top: 28px; }
     .history-section h2 { margin: 0 0 10px; font-size: 1.15rem; }
@@ -63,6 +65,8 @@
       .positive { background: #14532d; color: #bbf7d0; }
       .negative { background: #7f1d1d; color: #fecaca; }
       .neutral { background: #334155; color: #e2e8f0; }
+      .level-target strong { color: #86efac; }
+      .level-stop strong { color: #fca5a5; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
   </style>
@@ -194,10 +198,10 @@
           }
           periods.append(row);
         }
-        card.append(periods);
         const levels = makeElement("div", "levels", "");
         levels.append(makeElement("p", "level-detail", "Loading latest price and ATR-based levels…"));
         card.append(levels);
+        card.append(periods);
         levelNodes.set(stock.symbol, levels);
         stocksNode.append(card);
       }
@@ -234,17 +238,17 @@
             "",
             `${inrFormat.format(recommendation.current_price)} · ${recommendation.recommendation_date}`
           ));
-          node.append(makeElement("div", "level", "Stop-loss"));
-          node.lastChild.append(makeElement(
-            "strong",
-            "",
-            `${inrFormat.format(recommendation.stop_loss)} (−${((recommendation.current_price - recommendation.stop_loss) / recommendation.current_price * 100).toFixed(1)}%)`
-          ));
-          node.append(makeElement("div", "level", "Target"));
+          node.append(makeElement("div", "level level-target", "Target ↑"));
           node.lastChild.append(makeElement(
             "strong",
             "",
             `${inrFormat.format(recommendation.target)} (+${((recommendation.target - recommendation.current_price) / recommendation.current_price * 100).toFixed(1)}%)`
+          ));
+          node.append(makeElement("div", "level level-stop", "Stop-loss ↓"));
+          node.lastChild.append(makeElement(
+            "strong",
+            "",
+            `${inrFormat.format(recommendation.stop_loss)} (−${((recommendation.current_price - recommendation.stop_loss) / recommendation.current_price * 100).toFixed(1)}%)`
           ));
           node.append(makeElement(
             "p",
